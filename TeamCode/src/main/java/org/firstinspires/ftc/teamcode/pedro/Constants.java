@@ -23,20 +23,19 @@ public class Constants {
         c.frontRightName.set("fr");
         c.backLeftName.set("rl");
         c.backRightName.set("rr");
-
-        c.frontLeftDirection.set(DcMotorEx.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorEx.Direction.REVERSE);
-        c.backLeftDirection.set(DcMotorEx.Direction.REVERSE);
-        c.backRightDirection.set(DcMotorEx.Direction.FORWARD);
+        c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
     });
 
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(-0.14633333589148334);
-        c.yPodOffset.set(0.18838323007418417);
+        c.xPodOffset.set(0.34665411851537514);
+        c.yPodOffset.set(1.5237224008154682);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });

@@ -1,58 +1,123 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.intakePower;
+import static org.firstinspires.ftc.teamcode.robot.RobotConfig.limitAmps;
 
+import com.pedropathing.utils.Timer;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.R;
 import org.firstinspires.ftc.teamcode.robot.Subsystem;
 
 public class Intake implements Subsystem {
-    DcMotorEx motor;
+    public DcMotorEx intakeBottom, intakeTop;
+    public Servo agropecuaria ;
+    public ElapsedTime timer = new ElapsedTime();
+    public double alvoTicks = 2800;
+    public double kP = 0.015;
+    public double kV = 1.0/2800;
+    public double agroUP = 1, agroDown = 0.66;
 
-    private enum State {
+    public enum IntakeState {
         IDLE,
         COLLECTING,
-        SPITTING
+        SPITTING,
+        TOPSTOP
 
     }
 
-    private State state = State.IDLE;
+    private IntakeState state = IntakeState.IDLE;
     public Intake(HardwareMap hardwareMap) {
-        motor = hardwareMap.get(DcMotorEx.class, "intake");
-        motor.setDirection(DcMotorEx.Direction.REVERSE);
+        intakeBottom = hardwareMap.get(DcMotorEx.class, "ib");
+        intakeTop = hardwareMap.get(DcMotorEx.class, "it");
+        agropecuaria = hardwareMap.get(Servo.class,"agro");
+
+        intakeBottom.setDirection(DcMotorEx.Direction.REVERSE);
+        intakeTop.setDirection(DcMotorEx.Direction.REVERSE);
+        agropecuaria.setDirection(Servo.Direction.REVERSE);
     }
+
     public void in() {
-        state = State.COLLECTING;
+        if (state == IntakeState.IDLE || state == IntakeState.SPITTING) state = IntakeState.COLLECTING;
+        else state = IntakeState.IDLE;
     }
 
     public void off() {
-        state = State.IDLE;
+        state = IntakeState.IDLE;
     }
 
     public void spit() {
-        state = State.SPITTING;
+        if (state == IntakeState.IDLE || state == IntakeState.COLLECTING) state = IntakeState.SPITTING;
+        else state = IntakeState.IDLE;
     }
 
     public void toggle() {
-        if (state == State.IDLE) {
-            state = State.COLLECTING;
-        } else if (state == State.COLLECTING || state == State.SPITTING) {
-            state = State.IDLE;
+        if (state == IntakeState.IDLE) {
+            state = IntakeState.COLLECTING;
+        } else if (state == IntakeState.COLLECTING || state == IntakeState.SPITTING) {
+            state = IntakeState.IDLE;
         }
     }
+    public IntakeState getState() {
+        return state;
+    }
+
+    private boolean watchingAmps() {
+        if (Math.max(intakeBottom.getCurrent(CurrentUnit.AMPS),
+                intakeTop.getCurrent(CurrentUnit.AMPS)) > limitAmps && timer.milliseconds() > 200) {
+            return true;
+        } else {
+            return false;
+        }
+
+    }
+    public void agroUP(){
+        agropecuaria.setPosition(agroUP);
+    }
+    public void agroDown(){
+        agropecuaria.setPosition(agroDown);
+    }
+
+    public double readError() {
+        double erro = 0;
+        erro = (alvoTicks - readVelocity());
+        return erro;
+    }
+
+    public double readVelocity() {
+        return intakeTop.getVelocity();
+    }
+
+
     public void update() {
 
         switch (state){
             case SPITTING:
-                motor.setPower(-intakePower);
+                intakeBottom.setPower(-intakePower);
+                intakeTop.setPower(-intakePower);
                 break;
             case COLLECTING:
-                motor.setPower(intakePower);
+                if (watchingAmps()) {
+                    state = IntakeState.TOPSTOP;
+                }
+                else {
+                    intakeBottom.setPower(intakePower);
+                    intakeTop.setPower((alvoTicks * kV) + (readError() * kP));
+                }
                 break;
             case IDLE:
-                motor.setPower(0);
+                timer.reset();
+                intakeBottom.setPower(0);
+                intakeTop.setPower(0);
                 break;
+            case TOPSTOP:
+                intakeBottom.setPower(1);
+                intakeTop.setPower(0);
+
         }
     }
 }
