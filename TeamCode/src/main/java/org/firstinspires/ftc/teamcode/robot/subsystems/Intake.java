@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.robot.Subsystem;
 public class Intake implements Subsystem {
     public DcMotorEx intakeBottom, intakeTop;
     public Servo agropecuaria ;
+    Shooter2 shooter;
     public ElapsedTime timer = new ElapsedTime();
     public double alvoTicks = 2800;
     public double kP = 0.015;
@@ -39,6 +40,8 @@ public class Intake implements Subsystem {
         intakeBottom.setDirection(DcMotorEx.Direction.REVERSE);
         intakeTop.setDirection(DcMotorEx.Direction.REVERSE);
         agropecuaria.setDirection(Servo.Direction.REVERSE);
+
+        shooter = new Shooter2(hardwareMap);
     }
 
     public void in() {
@@ -68,7 +71,7 @@ public class Intake implements Subsystem {
 
     private boolean watchingAmps() {
         if (Math.max(intakeBottom.getCurrent(CurrentUnit.AMPS),
-                intakeTop.getCurrent(CurrentUnit.AMPS)) > limitAmps && timer.milliseconds() > 200) {
+                intakeTop.getCurrent(CurrentUnit.AMPS)) > limitAmps && timer.milliseconds() > 350) {
             return true;
         } else {
             return false;
@@ -101,7 +104,7 @@ public class Intake implements Subsystem {
                 intakeTop.setPower(-intakePower);
                 break;
             case COLLECTING:
-                if (watchingAmps()) {
+                if (watchingAmps() && shooter.isIntakeTop) {
                     state = IntakeState.TOPSTOP;
                 }
                 else {
