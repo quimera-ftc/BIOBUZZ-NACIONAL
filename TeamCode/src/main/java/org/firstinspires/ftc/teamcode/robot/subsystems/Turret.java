@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 
 import static org.firstinspires.ftc.teamcode.math.TurretController.clampToLimits;
+import static org.firstinspires.ftc.teamcode.math.TurretController.normalizeDegrees;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretAlpha;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretLIMIT_BUFFER;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretLimitSpin;
@@ -15,13 +16,16 @@ import androidx.annotation.NonNull;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
+import com.qualcomm.ftccommon.SoundPlayer;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.math.QSOTMController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.math.TurretController;
@@ -44,6 +48,9 @@ public class Turret{
     private double currentVx = 0.0, currentVy = 0.0;
     private Mode mode = Mode.IDLE;
     private final QSOTMController.Solution qsotmSolution = new QSOTMController.Solution();
+    int sas;
+    Telemetry telemetry;
+    HardwareMap hardwareMap;
     public enum Mode {
         IDLE,
         TRACKING,
@@ -59,6 +66,26 @@ public class Turret{
 
         motor.setDirection(DcMotorEx.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+    }
+
+    public Turret(@NonNull HardwareMap hardwareMap, @NonNull Pose startPose, @NonNull Alliance alliance, Telemetry telemetry) {
+        motor = hardwareMap.get(DcMotorEx.class, "turret");
+
+        currentPose = startPose;
+        this.alliance = alliance;
+
+        motor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
+
+        motor.setDirection(DcMotorEx.Direction.REVERSE);
+        motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        this.telemetry = telemetry;
+
+        sas = hardwareMap.appContext.getResources().getIdentifier(
+                "faaah",
+                "raw",
+                hardwareMap.appContext.getPackageName()
+        );
+        this.hardwareMap = hardwareMap;
     }
 
     public void setManualPower(double power) {
@@ -163,8 +190,16 @@ public class Turret{
 
     public double getDistanceToTargetQSOTM() {
         QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, qsotmSolution);
-        double target = qsotmSolution.aimAngleDegrees;
-        return target - getRawAngle();
+        double target = normalizeDegrees(-qsotmSolution.aimAngleDegrees);
+        if (telemetry != null) {
+            telemetry.addData("abs angle target", -(target - getRawAngle()));
+            telemetry.addData("result qsotm", target);
+        }
+        if (status != QSOTMController.Status.OK) {
+            SoundPlayer.getInstance().startPlaying(hardwareMap.appContext, sas);
+
+        }
+        return -(target - getRawAngle());
     }
 
     public Pose getTrackingPose() {

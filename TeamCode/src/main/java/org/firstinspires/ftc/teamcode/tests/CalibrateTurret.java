@@ -12,19 +12,25 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.math.QSOTMController;
+import org.firstinspires.ftc.teamcode.math.TurretController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 
 import java.util.List;
 
+@TeleOp
 public class CalibrateTurret extends OpMode {
     Follower follower;
     Turret turret;
     List<LynxModule> allHubs;
+    QSOTMController.Solution solution = new QSOTMController.Solution();
     @Override
     public void init() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         follower = Constants.create(hardwareMap);
         turret = new Turret(hardwareMap, testPose, Alliance.BLUE);
 
@@ -34,7 +40,7 @@ public class CalibrateTurret extends OpMode {
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
     }
 
     @Override
@@ -62,5 +68,10 @@ public class CalibrateTurret extends OpMode {
         } else if (gamepad1.dpad_left) {
             turret.correct(-turretCORRECTION_RATIO);
         }
+        QSOTMController.solve(TurretController.getTurretPose(follower.pose()), follower.pose(), velocity.vx, velocity.vy, solution);
+
+        telemetry.addData("qsotm", solution.aimAngleDegrees);
+        telemetry.addData("distance qsotm", turret.getDistanceToTargetQSOTM());
+        telemetry.addData("distance", turret.getDistanceToTarget());
     }
 }

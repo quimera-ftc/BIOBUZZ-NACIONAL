@@ -8,6 +8,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.robocol.TelemetryMessage;
@@ -40,7 +41,8 @@ public abstract class TeleOpBase extends OpMode {
             hub.clearBulkCache();
         }
         follower.manual(-gamepad1.left_stick_y, -gamepad1.right_stick_x, -gamepad1.left_stick_x);
-        turret.update(follower.pose());
+        Velocity velocity = follower.velocity();
+        turret.update(follower.pose(), velocity.vx, velocity.vy);
         follower.update();
 
         if(gamepad1.xWasPressed()) {

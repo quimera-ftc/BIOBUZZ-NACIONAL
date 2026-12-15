@@ -7,15 +7,15 @@ public final class QSOTMController {
     }
 
     private static final double G = 386.09;
-    private static final double LAUNCH_ANGLE_RAD = Math.toRadians(60.0); // ang shooter
+    private static final double LAUNCH_ANGLE_RAD = Math.toRadians(56.4); // ang shooter
     private static final double SIN_LAUNCH_ANGLE = Math.sin(LAUNCH_ANGLE_RAD);
     private static final double COS_LAUNCH_ANGLE = Math.cos(LAUNCH_ANGLE_RAD);
     private static final double TAN_LAUNCH_ANGLE = SIN_LAUNCH_ANGLE / COS_LAUNCH_ANGLE;
     private static final double COT_LAUNCH_ANGLE = COS_LAUNCH_ANGLE / SIN_LAUNCH_ANGLE;
-    private static final double EXIT_HEIGHT = 30.0 / 2.54; // altura shooter
+    private static final double EXIT_HEIGHT = 26.8 / 2.54; // altura shooter
     private static final double TARGET_HEIGHT = 155.0 / 2.54; // altura celula
     private static final double DELTA_HEIGHT = TARGET_HEIGHT - EXIT_HEIGHT;
-    private static final double WHEEL_RADIUS = 5.0 / 2.54; // raio flywheel
+    private static final double WHEEL_RADIUS = 3.7 / 2.54; // raio flywheel
     private static final double MAX_FLIGHT_TIME = 3.0;
     private static final double TIME_TOLERANCE = 1e-6;
     private static final double DISTANCE_TOLERANCE = 1e-5;

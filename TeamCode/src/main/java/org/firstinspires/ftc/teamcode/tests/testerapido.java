@@ -5,8 +5,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.subsystems.ServoBlocker;
 
 @TeleOp
 public class testerapido extends OpMode {
@@ -14,6 +16,7 @@ public class testerapido extends OpMode {
     DcMotorEx intakeBottom, intakeTop, turret, shooter;
     boolean isOn = false;
     Follower follower;
+    ServoBlocker blocker;
 
     @Override
     public void init() {
@@ -23,6 +26,8 @@ public class testerapido extends OpMode {
         intakeTop = hardwareMap.get(DcMotorEx.class, "it");
         turret = hardwareMap.get(DcMotorEx.class, "turret");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        blocker = new ServoBlocker(hardwareMap);
+
 
         intakeBottom.setDirection(DcMotorEx.Direction.REVERSE);
         intakeTop.setDirection(DcMotorEx.Direction.REVERSE);
@@ -58,6 +63,13 @@ public class testerapido extends OpMode {
             shooter.setPower(0.63);
         } else {
             shooter.setPower(0);
+        }
+
+        if (gamepad1.b) {
+            blocker.blocking();
+        }
+        if (gamepad1.y) {
+            blocker.notBlocking();
         }
 
        follower.update();

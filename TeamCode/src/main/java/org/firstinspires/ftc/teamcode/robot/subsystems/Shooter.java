@@ -8,7 +8,6 @@ import org.firstinspires.ftc.teamcode.robot.Subsystem;
 
 public class Shooter implements Subsystem {
     public DcMotorEx rightShooter, leftShooter;
-    public Servo blocker;
     ShooterState state = ShooterState.IDLE;
     public enum ShooterState {
         IDLE,
@@ -18,7 +17,6 @@ public class Shooter implements Subsystem {
     public Shooter(HardwareMap hardwareMap) {
         rightShooter = hardwareMap.get(DcMotorEx.class, "rs");
         leftShooter = hardwareMap.get(DcMotorEx.class, "ls");
-        blocker = hardwareMap.get(Servo.class, "blocker");
 
         rightShooter.setDirection(DcMotorEx.Direction.FORWARD);
         leftShooter.setDirection(DcMotorEx.Direction.REVERSE);
@@ -38,22 +36,16 @@ public class Shooter implements Subsystem {
         rightShooter.setPower(1);
         leftShooter.setPower(1);
 
-        notBlocking();
+
     }
 
     private void powerDown() {
         rightShooter.setPower(0);
         leftShooter.setPower(0);
 
-        blocking();
+
     }
 
-    private void blocking() {
-        blocker.setPosition(1);
-    }
-    private void notBlocking() {
-        blocker.setPosition(0);
-    }
 
     @Override
     public void update() {

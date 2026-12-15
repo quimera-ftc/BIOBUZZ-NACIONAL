@@ -16,9 +16,8 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Shooter2 {
 
-    CRServo flow;
     public DcMotorEx shooter;
-    public Servo blocker;
+    ServoBlocker blocker;
     private double potenciaUpdate;
     private double alvoTps = 0;
     private double medidoTps = 0;
@@ -30,7 +29,7 @@ public class Shooter2 {
 
 
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        blocker = hardwareMap.get(Servo.class, "blocker");
+        blocker = new ServoBlocker(hardwareMap);
 
 
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
@@ -46,18 +45,10 @@ public class Shooter2 {
     public boolean isOn() {
         return alvoTps > 0;
     }
-
-    public void blocking() {
-        blocker.setPosition(1);
-    }
-    public void notBlocking() {
-        blocker.setPosition(0);
-    }
-
     //metodo p shootar no telop
 
     public void setAlvo(double tps) {
-        notBlocking();
+        blocker.notBlocking();
         alvoTps = tps;
 
         isShooting = tps > 0;

@@ -8,23 +8,18 @@ import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretMANUAL_POWE
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.ftccommon.SoundPlayer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.robot.subsystems.ServoBlocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter2;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 
@@ -36,6 +31,7 @@ public class Mechanisms extends OpMode {
     Intake intake;
     Shooter2 shooter;
     Turret turret;
+    ServoBlocker blocker;
     boolean isFlower = false;
 
 
@@ -87,12 +83,10 @@ public class Mechanisms extends OpMode {
         }
 
         if (gamepad1.right_trigger_pressed) {
-            gamepad1.rumbleBlips(1000);
             shooter.setAlvo(ALVO_TPS);
-            shooter.notBlocking();
         } else {
-            shooter.blocking();
             shooter.setAlvo(0);
+            blocker.blocking();
         }
 
         if (gamepad1.right_bumper) {
@@ -126,10 +120,12 @@ public class Mechanisms extends OpMode {
 
     @Override
     public void init() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         shooter = new Shooter2(hardwareMap, intake);
-        turret = new Turret(hardwareMap, testPose, Alliance.BLUE);
+        turret = new Turret(hardwareMap, testPose, Alliance.BLUE, telemetry);
+        blocker = new ServoBlocker(hardwareMap);
         turret.resetEncoder();
 
         follower.setPose(testPose);
@@ -137,7 +133,8 @@ public class Mechanisms extends OpMode {
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        blocker.blocking();
+
     }
 
     @Override
