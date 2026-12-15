@@ -139,7 +139,7 @@ public final class QSOTMController {
             return Status.INVALID_INPUT;
         }
 
-        double robotSpeed = Math.hypot(robotVx, robotVy);
+        double robotSpeed = Math.sqrt(robotVx * robotVx + robotVy * robotVy);
 
         double maxMonotonicSpeed = G * shortestFlightTime * COT_LAUNCH_ANGLE;
 
