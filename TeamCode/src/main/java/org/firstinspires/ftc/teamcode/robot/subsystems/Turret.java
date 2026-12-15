@@ -119,7 +119,7 @@ public class Turret{
                     setPower(0);
                 } else {
 
-                    double error = clampToLimits(getDistanceToTargetQSOTM());
+                    double error = clampToLimits(getDistanceToTarget());
 
                     integral += error * dt;
                     integral = Range.clip(integral, -turretMaxIntegral, turretMaxIntegral);
