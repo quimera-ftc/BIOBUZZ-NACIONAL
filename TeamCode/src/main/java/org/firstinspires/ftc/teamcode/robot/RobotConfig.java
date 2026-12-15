@@ -6,7 +6,7 @@ import com.acmerobotics.dashboard.config.Config;
 public class RobotConfig {
 
     public static double intakePower = 1;
-    public static double limitAmps = 3.0;
+    public static double limitAmps = 3.4;
 
     public static double targetRPM = 250;
     public static double shooterkS = 0.1756102778;
