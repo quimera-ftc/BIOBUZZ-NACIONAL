@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.math.QSOTMController;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.math.TurretController;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
@@ -40,9 +41,9 @@ public class Turret{
     private double zeroTicks = 0;
     private final Alliance alliance;
     private Pose currentPose;
-    private final ElapsedTime timer = new ElapsedTime();
-    private double currentTime = 0;
+    private double currentVx = 0.0, currentVy = 0.0;
     private Mode mode = Mode.IDLE;
+    private final QSOTMController.Solution qsotmSolution = new QSOTMController.Solution();
     public enum Mode {
         IDLE,
         TRACKING,
@@ -58,7 +59,6 @@ public class Turret{
 
         motor.setDirection(DcMotorEx.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
-        timer.reset();
     }
 
     public void setManualPower(double power) {
@@ -74,10 +74,13 @@ public class Turret{
         return Math.abs(getDistanceToTarget()) <= turretTOLERANCE;
     }
 
-    public void update(Pose pose) {
+    public void update(Pose pose, double vx, double vy) {
         currentPose = pose;
 
-        currentTime = timer.seconds();
+        currentVx = vx;
+        currentVy = vy;
+
+        double currentTime = System.nanoTime() / 1e+9;
         double dt = (currentTime - lastTime);
         if (dt <= 0.002 || dt > 0.1) dt = 0.02;
         lastTime = currentTime;
@@ -89,7 +92,7 @@ public class Turret{
                     setPower(0);
                 } else {
 
-                    double error = clampToLimits(getDistanceToTarget());
+                    double error = clampToLimits(getDistanceToTargetQSOTM());
 
                     integral += error * dt;
                     integral = Range.clip(integral, -turretMaxIntegral, turretMaxIntegral);
@@ -155,6 +158,12 @@ public class Turret{
 
     public double getDistanceToTarget() {
         double target = TurretController.computeTargetAngle(currentPose, getTrackingPose());
+        return target - getRawAngle();
+    }
+
+    public double getDistanceToTargetQSOTM() {
+        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, qsotmSolution);
+        double target = qsotmSolution.aimAngleDegrees;
         return target - getRawAngle();
     }
 

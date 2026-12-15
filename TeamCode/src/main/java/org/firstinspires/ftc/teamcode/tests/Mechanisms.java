@@ -13,6 +13,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.ftccommon.SoundPlayer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -48,8 +49,9 @@ public class Mechanisms extends OpMode {
 
 
         follower.manual(-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
-        turret.update(follower.pose());
         follower.update();
+        Velocity velocity = follower.velocity();
+        turret.update(follower.pose(), velocity.vx, velocity.vy);
 
         int sas = hardwareMap.appContext.getResources().getIdentifier(
                 "faaah",
