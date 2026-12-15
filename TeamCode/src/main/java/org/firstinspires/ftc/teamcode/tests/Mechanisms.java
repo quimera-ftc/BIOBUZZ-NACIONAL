@@ -84,6 +84,7 @@ public class Mechanisms extends OpMode {
 
         if (gamepad1.right_trigger_pressed) {
             shooter.setAlvo(ALVO_TPS);
+            blocker.notBlocking();
         } else {
             shooter.setAlvo(0);
             blocker.blocking();

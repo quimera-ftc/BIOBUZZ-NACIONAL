@@ -48,7 +48,6 @@ public class Shooter2 {
     //metodo p shootar no telop
 
     public void setAlvo(double tps) {
-        blocker.notBlocking();
         alvoTps = tps;
 
         isShooting = tps > 0;

@@ -97,8 +97,8 @@ public final class QSOTMController {
 
         out.flightTime = flightTime;
         out.requiredLaunchSpeed = launchSpeed;
-        out.aimAngleRadians = -Math.atan2(compensatedY, compensatedX);
-        out.aimAngleDegrees = -Math.toDegrees(out.aimAngleRadians);
+        out.aimAngleRadians = Math.atan2(compensatedY, compensatedX);
+        out.aimAngleDegrees = Math.toDegrees(out.aimAngleRadians);
         out.interceptDistance = interceptDistance;
         out.verticalVelocityAtTarget = verticalVelocity;
         out.residual = Math.abs(interceptDistance - horizontalDistance);
