@@ -16,25 +16,16 @@ import androidx.annotation.NonNull;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
-import com.qualcomm.ftccommon.SoundPlayer;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.math.QSOTMController;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.math.TurretController;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.FieldPose;
 
-import com.qualcomm.hardware.limelightvision.Limelight3A;
-
-import java.util.List;
 import java.util.function.Supplier;
 
 public class Turret{

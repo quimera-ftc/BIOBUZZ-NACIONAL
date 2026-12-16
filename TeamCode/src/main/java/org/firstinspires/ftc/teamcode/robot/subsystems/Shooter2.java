@@ -1,8 +1,9 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
-import com.qualcomm.robotcore.hardware.CRServo;
+import static com.pedropathing.ivy.commands.Commands.instant;
+
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterREADY_TOL;
@@ -10,7 +11,6 @@ import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterkP;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterkS;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterkV;
 
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -87,6 +87,12 @@ public class Shooter2 {
         encoderOff = max > 200 && (max - min) > 0.15 * max;
 
         return encoderOff ? max :(max + min) / 2.0;
+    }
+    public Command shootPP(double tps){
+        return instant(() -> setAlvo(tps));
+    }
+    public Command shootPPstop(){
+        return instant(this::stop);
     }
 
     public boolean isEncoderOff() {
