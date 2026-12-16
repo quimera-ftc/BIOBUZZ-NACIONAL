@@ -20,6 +20,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
+import org.firstinspires.ftc.teamcode.robot.RobotConfig;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ServoBlocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter2;
@@ -64,6 +65,8 @@ public class AutoBlueDown extends OpMode {
         turret = new Turret(hardwareMap, start, Alliance.BLUE, telemetry);
         blocker = new ServoBlocker(hardwareMap);
         turret.resetEncoder();
+        follower.setPose(start);
+
     }
 
     public void loop(){
@@ -77,7 +80,7 @@ public class AutoBlueDown extends OpMode {
         return parallel(
                 sequential(
                         waitMs(10000),
-                        instant(() -> shooter2.shootPP(shooter2.getMedidoTps())),
+                        instant(() -> shooter2.shootPP(RobotConfig.ALVO_TPS)),
 
                         parallel(
                                 follow(follower, START()),
@@ -95,7 +98,8 @@ public class AutoBlueDown extends OpMode {
                         follow(follower, FIM())
 
 
-                ), turret.autoaim(follower::pose));
+                )
+                );
     }
 
 }
