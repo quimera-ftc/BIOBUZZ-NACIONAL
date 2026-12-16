@@ -28,7 +28,7 @@ public class RobotConfig {
     public static double turretOFFSET_X = 0.000;
     public static double turretMaxPower = 1;
     public static double turretLIMIT_BUFFER = 20;
-    public static double turretTOLERANCE = 3;
+    public static double turretTOLERANCE = 1;
     public static double turretMANUAL_POWER = .75;
     public static double turretCORRECTION_RATIO = 1;
     public static double turretGearRatio = 56.0 / 11.0;
