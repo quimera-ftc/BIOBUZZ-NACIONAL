@@ -189,7 +189,7 @@ public class Turret{
     }
 
     public double getDistanceToTargetQSOTM() {
-        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, qsotmSolution);
+        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, QSOTMController.TrajectoryMode.AUTO,qsotmSolution);
         double target = normalizeDegrees(qsotmSolution.aimAngleDegrees);
         return normalizeDegrees(target - getAbsoluteAngle());
     }
