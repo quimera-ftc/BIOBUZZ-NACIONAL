@@ -7,21 +7,28 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.google.blocks.ftcrobotcontroller.runtime.Block;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.hardware.dfrobot.HuskyLens;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.Alliance;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.ServoBlocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter2;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
-
+@Autonomous
 public class AutoBlueDown extends OpMode {
     Intake intake;
     Shooter2 shooter2;
+    ServoBlocker blocker;
     Turret turret;
     PoseFactory poseFactory = PoseFactory.degrees();
     private Follower follower;
@@ -54,10 +61,15 @@ public class AutoBlueDown extends OpMode {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         shooter2 = new Shooter2(hardwareMap);
-        turret = new Turret(hardwareMap);
+        turret = new Turret(hardwareMap, start, Alliance.BLUE, telemetry);
+        blocker = new ServoBlocker(hardwareMap);
+        turret.resetEncoder();
     }
 
     public void loop(){
+        follower.update();
+        Scheduler.execute();
+        intake.update();
 
     }
     public Command routine() {
