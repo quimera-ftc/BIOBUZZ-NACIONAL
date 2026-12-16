@@ -33,17 +33,17 @@ public class AutoBlueDown extends OpMode {
     PoseFactory poseFactory = PoseFactory.degrees();
     private Follower follower;
     private final Pose start = poseFactory.of(78.5051, 8.889, 90);
-    private final Pose fron = poseFactory.of(84.0673, 51.5217, 270);
+    private final Pose front = poseFactory.of(84.0673, 51.5217, 270);
     private final Pose collect = poseFactory.of(92.2579, 15.7155, 270);
     private final Pose retune = poseFactory.of(86.6386, 40.2288, 270);
     private final Pose shoot = poseFactory.of(81.1682, 17.5201, 90);
     private  final Pose stop = poseFactory.of(128.3807, 20.8196, 90);
 
     public com.pedropathing.paths.Path START(){
-        return line(start,fron).linear(start,fron);
+        return line(start,front).linear(start,front);
     }
     public com.pedropathing.paths.Path COLLECT(){
-        return line(start,collect).linear(start,collect);
+        return line(front,collect).linear(front,collect);
     }
     public com.pedropathing.paths.Path TURN(){return line(collect,retune).linear(collect,retune);}
 
@@ -70,6 +70,7 @@ public class AutoBlueDown extends OpMode {
         follower.update();
         Scheduler.execute();
         intake.update();
+        routine();
 
     }
     public Command routine() {
