@@ -15,11 +15,18 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter2;
+import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 
 @Autonomous
 public class AutoBlueUp extends OpMode {
 
     private Follower follower;
+
+    Turret turret;
+    Shooter2 shooter;
+    Intake intake;
     Pose currentPoseLocal;
     private final PoseFactory p = PoseFactory.degrees();
 
@@ -64,6 +71,8 @@ public class AutoBlueUp extends OpMode {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
+
+
 
     }
 
