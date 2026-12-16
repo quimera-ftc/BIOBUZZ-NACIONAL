@@ -1,22 +1,25 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.intakePower;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.limitAmps;
 
-import com.pedropathing.utils.Timer;
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.R;
 import org.firstinspires.ftc.teamcode.robot.Subsystem;
+
 
 public class Intake implements Subsystem {
     public DcMotorEx intakeBottom, intakeTop;
     public Servo agropecuaria ;
     Shooter2 shooter;
+
+
     public ElapsedTime timer = new ElapsedTime();
     public double alvoTicks = 2800;
     public double kP = 0.015;
@@ -49,9 +52,6 @@ public class Intake implements Subsystem {
         else state = IntakeState.IDLE;
     }
 
-    public void off() {
-        state = IntakeState.IDLE;
-    }
 
     public void spit() {
         if (state == IntakeState.IDLE || state == IntakeState.COLLECTING) state = IntakeState.SPITTING;
@@ -90,6 +90,22 @@ public class Intake implements Subsystem {
         erro = (alvoTicks - readVelocity());
         return erro;
     }
+    public Command intakeon(){
+     return  instant(this::in);
+    }
+    public Command intakeStop(){
+        return  instant(()-> state = IntakeState.IDLE);
+    }
+    public Command agroup(){
+        return instant(this::agroup);
+    }
+    public Command agrodown(){
+        return  instant(this::agrodown);
+    }
+
+
+
+
 
     public double readVelocity() {
         return intakeTop.getVelocity();
