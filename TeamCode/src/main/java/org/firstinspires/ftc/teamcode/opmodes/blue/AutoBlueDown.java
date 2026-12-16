@@ -53,8 +53,8 @@ public class AutoBlueDown extends OpMode {
         follower.setPose(start);
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
-        //shooter2 = new Shooter2(hardwareMap);
-      //  turret = new turre
+        shooter2 = new Shooter2(hardwareMap);
+        turret = new Turret(hardwareMap);
     }
 
     public void loop(){
@@ -64,16 +64,20 @@ public class AutoBlueDown extends OpMode {
         return parallel(
                 sequential(
                         waitMs(10000),
+                        instant(() -> shooter2.shootPP(shooter2.getMedidoTps())),
 
                         parallel(
-                                follow(follower, START())
-
+                                follow(follower, START()),
+                                instant(() -> intake.intakeon())
                         ),
                         follow(follower, COLLECT()),
                         waitMs(2000),
 
+                        instant(() -> intake.intakeStop()),
                         follow(follower, TURN()),
+
                         follow(follower,SHOOT()),
+                        instant(() -> shooter2.shootPP(shooter2.getMedidoTps())),
 
                         follow(follower, FIM())
 
