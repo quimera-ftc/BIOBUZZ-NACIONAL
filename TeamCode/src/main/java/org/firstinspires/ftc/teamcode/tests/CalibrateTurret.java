@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.tests;
 
 import static org.firstinspires.ftc.teamcode.robot.FieldPose.testPose;
+import static org.firstinspires.ftc.teamcode.robot.FieldPose.topNestBLUE;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretCORRECTION_RATIO;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretMANUAL_POWER;
 
@@ -49,7 +50,8 @@ public class CalibrateTurret extends OpMode {
             hub.clearBulkCache();
         }
 
-        ManualDrive.driveOrHold(follower,-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
+//        ManualDrive.driveOrHold(follower,-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
+        follower.manual(-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
         follower.update();
         Velocity velocity = follower.velocity();
         turret.update(follower.pose(), velocity.vx, velocity.vy);
@@ -68,9 +70,12 @@ public class CalibrateTurret extends OpMode {
         } else if (gamepad1.dpad_left) {
             turret.correct(-turretCORRECTION_RATIO);
         }
-        QSOTMController.solve(TurretController.getTurretPose(follower.pose()), follower.pose(), velocity.vx, velocity.vy, solution);
 
-        telemetry.addData("qsotm", solution.aimAngleDegrees);
+        QSOTMController.solve(TurretController.getTurretPose(follower.pose()), topNestBLUE, velocity.vx, velocity.vy, solution);
+
+        telemetry.addData("ticks", turret.motor.getCurrentPosition());
+        telemetry.addData("qsotm target", solution.aimAngleDegrees);
+        telemetry.addData("absoulute cinema", turret.getAbsoluteAngle());
         telemetry.addData("distance qsotm", turret.getDistanceToTargetQSOTM());
         telemetry.addData("distance", turret.getDistanceToTarget());
     }

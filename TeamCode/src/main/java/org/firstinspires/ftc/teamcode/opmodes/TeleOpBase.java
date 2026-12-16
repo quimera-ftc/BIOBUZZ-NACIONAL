@@ -107,7 +107,7 @@ public abstract class TeleOpBase extends OpMode {
     public void init() {
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
-        shooter = new Shooter2(hardwareMap, intake);
+        shooter = new Shooter2(hardwareMap);
         turret = new Turret(hardwareMap, startPose, Alliance.BLUE);
         turret.resetEncoder();
 

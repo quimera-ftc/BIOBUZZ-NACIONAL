@@ -12,9 +12,9 @@ public class ServoBlocker {
     }
 
     public void blocking() {
-        blocker.setPosition(0.9);
+        blocker.setPosition(0.1);
     }
     public void notBlocking() {
-        blocker.setPosition(0.1);
+        blocker.setPosition(0.9);
     }
 }

@@ -44,7 +44,7 @@ public class Mechanisms extends OpMode {
 
 
 
-        follower.manual(-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
+        follower.manual(-gamepad1.left_stick_y, -gamepad1.right_stick_x, -gamepad1.left_stick_x);
         follower.update();
         Velocity velocity = follower.velocity();
         turret.update(follower.pose(), velocity.vx, velocity.vy);
@@ -84,8 +84,9 @@ public class Mechanisms extends OpMode {
 
         if (gamepad1.right_trigger_pressed) {
             shooter.setAlvo(ALVO_TPS);
+            blocker.notBlocking();
         } else {
-            shooter.setAlvo(0);
+            shooter.stop();
             blocker.blocking();
         }
 
@@ -123,7 +124,7 @@ public class Mechanisms extends OpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
-        shooter = new Shooter2(hardwareMap, intake);
+        shooter = new Shooter2(hardwareMap);
         turret = new Turret(hardwareMap, testPose, Alliance.BLUE, telemetry);
         blocker = new ServoBlocker(hardwareMap);
         turret.resetEncoder();

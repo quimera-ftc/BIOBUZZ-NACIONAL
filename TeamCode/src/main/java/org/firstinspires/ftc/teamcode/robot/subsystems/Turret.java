@@ -76,7 +76,7 @@ public class Turret{
 
         motor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 
-        motor.setDirection(DcMotorEx.Direction.REVERSE);
+        motor.setDirection(DcMotorEx.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         this.telemetry = telemetry;
 
@@ -98,7 +98,7 @@ public class Turret{
     }
 
     public boolean aligned() {
-        return Math.abs(getDistanceToTarget()) <= turretTOLERANCE;
+        return Math.abs(getDistanceToTargetQSOTM()) <= turretTOLERANCE;
     }
 
     public void update(Pose pose, double vx, double vy) {
@@ -119,7 +119,7 @@ public class Turret{
                     setPower(0);
                 } else {
 
-                    double error = clampToLimits(getDistanceToTargetQSOTM());
+                    double error = clampToLimits(getDistanceToTarget());
 
                     integral += error * dt;
                     integral = Range.clip(integral, -turretMaxIntegral, turretMaxIntegral);
@@ -189,17 +189,9 @@ public class Turret{
     }
 
     public double getDistanceToTargetQSOTM() {
-        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, qsotmSolution);
-        double target = normalizeDegrees(-qsotmSolution.aimAngleDegrees);
-        if (telemetry != null) {
-            telemetry.addData("abs angle target", -(target - getRawAngle()));
-            telemetry.addData("result qsotm", target);
-        }
-        if (status != QSOTMController.Status.OK) {
-            SoundPlayer.getInstance().startPlaying(hardwareMap.appContext, sas);
-
-        }
-        return -(target - getRawAngle());
+        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, QSOTMController.TrajectoryMode.AUTO,qsotmSolution);
+        double target = normalizeDegrees(qsotmSolution.aimAngleDegrees);
+        return normalizeDegrees(target - getAbsoluteAngle());
     }
 
     public Pose getTrackingPose() {
@@ -221,6 +213,10 @@ public class Turret{
 
     public double getRawAngle() {
         return (motor.getCurrentPosition()) / turretTicksPerDegree;
+    }
+
+    public double getAbsoluteAngle() {
+        return Math.toDegrees(currentPose.heading()) - getRawAngle();
     }
 
     public void correct(double deg) {

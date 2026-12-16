@@ -21,11 +21,12 @@ public class Shooter2 {
     private double potenciaUpdate;
     private double alvoTps = 0;
     private double medidoTps = 0;
-    private boolean encoderOff = false, isOn = false;
-    public boolean isShooting = false, isLocked = true, nectar = false;
+    private boolean encoderOff = false;
+    public boolean isIntakeTop = false;
+    public boolean isShooting = false;
     //-- GnHk28 has left the Commits
 
-    public Shooter2(HardwareMap hardwareMap, Intake intake) {
+    public Shooter2(HardwareMap hardwareMap) {
 
 
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
@@ -48,11 +49,14 @@ public class Shooter2 {
     //metodo p shootar no telop
 
     public void setAlvo(double tps) {
-        blocker.notBlocking();
+        isIntakeTop = true;
         alvoTps = tps;
-
         isShooting = tps > 0;
+    }
 
+    public void stop() {
+        isIntakeTop = false;
+        setAlvo(0);
     }
 
     public void update() {
