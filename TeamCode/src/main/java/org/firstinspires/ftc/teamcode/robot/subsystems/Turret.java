@@ -110,7 +110,7 @@ public class Turret{
                     setPower(0);
                 } else {
 
-                    double error = clampToLimits(getDistanceToTarget());
+                    double error = clampToLimits(getDistanceToTargetQSOTM());
 
                     integral += error * dt;
                     integral = Range.clip(integral, -turretMaxIntegral, turretMaxIntegral);
@@ -181,8 +181,11 @@ public class Turret{
 
     public double getDistanceToTargetQSOTM() {
         QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, QSOTMController.TrajectoryMode.AUTO,qsotmSolution);
+        if (status != QSOTMController.Status.OK) {
+            return getDistanceToTarget();
+        }
         double target = normalizeDegrees(qsotmSolution.aimAngleDegrees);
-        return normalizeDegrees(target - getAbsoluteAngle());
+        return -normalizeDegrees(target - getAbsoluteAngle());
     }
 
     public Pose getTrackingPose() {

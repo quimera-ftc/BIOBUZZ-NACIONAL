@@ -49,7 +49,7 @@ public class CalibrateTurret extends OpMode {
         }
 
 //        ManualDrive.driveOrHold(follower,-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
-        follower.manual(-gamepad1.left_stick_y, gamepad1.right_stick_x, gamepad1.left_stick_x);
+        follower.manual(-gamepad1.left_stick_y, -gamepad1.right_stick_x, -gamepad1.left_stick_x);
         follower.update();
         Velocity velocity = follower.velocity();
         turret.update(follower.pose(), velocity.vx, velocity.vy);
@@ -69,10 +69,15 @@ public class CalibrateTurret extends OpMode {
             turret.correct(-turretCORRECTION_RATIO);
         }
 
-        QSOTMController.solve(TurretController.getTurretPose(follower.pose()), topNestBLUE, velocity.vx, velocity.vy, solution);
+        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(follower.pose()), topNestBLUE, velocity.vx, velocity.vy, QSOTMController.TrajectoryMode.AUTO, solution);
+
+        double aimAngle = solution.aimAngleDegrees;
+        if (status != QSOTMController.Status.OK) {
+            aimAngle = turret.getDistanceToTarget();
+        }
 
         telemetry.addData("ticks", turret.motor.getCurrentPosition());
-        telemetry.addData("qsotm target", solution.aimAngleDegrees);
+        telemetry.addData("qsotm target", aimAngle);
         telemetry.addData("absoulute cinema", turret.getAbsoluteAngle());
         telemetry.addData("distance qsotm", turret.getDistanceToTargetQSOTM());
         telemetry.addData("distance", turret.getDistanceToTarget());
