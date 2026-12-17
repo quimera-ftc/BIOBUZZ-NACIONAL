@@ -58,7 +58,6 @@ public class AutoBlueDown extends OpMode {
 
 
     public void init(){
-        follower.setPose(start);
         follower = Constants.create(hardwareMap);
         intake = new Intake(hardwareMap);
         shooter2 = new Shooter2(hardwareMap);
