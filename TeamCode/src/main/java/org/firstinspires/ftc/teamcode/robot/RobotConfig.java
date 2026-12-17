@@ -6,26 +6,26 @@ import com.acmerobotics.dashboard.config.Config;
 public class RobotConfig {
 
     public static double intakePower = 1;
-    public static double limitAmps = 3.4;
+    public static double limitAmps = 3;
 
     public static double targetRPM = 250;
     public static double shooterkS = 0.1756102778;
     public static double shooterkV = 0.0003752448739;
-    public static double shooterkP = 0.0835;
+    public static double shooterkP = 0.0955;
     public static double ALVO_TPS = 960;
     public static double shooterREADY_TOL = 50;
 
 
     public static double turretkP = 0.04521222;
     public static double turretkI = 0.0;
-    public static double turretkD = 0.003921222;
-    public static double turretkS = 0.25;
+    public static double turretkD = 0.0040521222;
+    public static double turretkS = 0.225;
     public static double turretkV = 0.1;
     public static double turretAlpha = 0.3;
-    public static double turretLimitSpin = 130;
+    public static double turretLimitSpin = 200;
     public static double turretMaxIntegral = 50;
-    public static double turretOFFSET_Y = -0.000;
-    public static double turretOFFSET_X = 0.000;
+    public static double turretOFFSET_Y = 0.000;
+    public static double turretOFFSET_X = 0.591;
     public static double turretMaxPower = 1;
     public static double turretLIMIT_BUFFER = 20;
     public static double turretTOLERANCE = 1;

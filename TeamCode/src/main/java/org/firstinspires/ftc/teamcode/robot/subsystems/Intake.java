@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.intakePower;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.limitAmps;
 
@@ -24,7 +25,8 @@ public class Intake implements Subsystem {
     public double alvoTicks = 2800;
     public double kP = 0.015;
     public double kV = 1.0/2800;
-    public double agroUP = 1, agroDown = 0.66;
+    public double agroUP = 1, agroDown = 0.66, agroShoot = 0.9;
+    boolean isShooting = false;
 
     public enum IntakeState {
         IDLE,
@@ -43,8 +45,6 @@ public class Intake implements Subsystem {
         intakeBottom.setDirection(DcMotorEx.Direction.REVERSE);
         intakeTop.setDirection(DcMotorEx.Direction.REVERSE);
         agropecuaria.setDirection(Servo.Direction.REVERSE);
-
-        shooter = new Shooter2(hardwareMap);
     }
 
     public void in() {
@@ -52,6 +52,9 @@ public class Intake implements Subsystem {
         else state = IntakeState.IDLE;
     }
 
+    public void shooting(boolean var) {
+        isShooting = var;
+    }
 
     public void spit() {
         if (state == IntakeState.IDLE || state == IntakeState.COLLECTING) state = IntakeState.SPITTING;
@@ -71,7 +74,7 @@ public class Intake implements Subsystem {
 
     private boolean watchingAmps() {
         if (Math.max(intakeBottom.getCurrent(CurrentUnit.AMPS),
-                intakeTop.getCurrent(CurrentUnit.AMPS)) > limitAmps && timer.milliseconds() > 350) {
+                intakeTop.getCurrent(CurrentUnit.AMPS)) > limitAmps && timer.milliseconds() > 200) {
             return true;
         } else {
             return false;
@@ -80,6 +83,10 @@ public class Intake implements Subsystem {
     }
     public void agroUP(){
         agropecuaria.setPosition(agroUP);
+    }
+
+    public void agroShoot() {
+        agropecuaria.setPosition(agroShoot);
     }
     public void agroDown(){
         agropecuaria.setPosition(agroDown);
@@ -91,22 +98,18 @@ public class Intake implements Subsystem {
         return erro;
     }
     public Command intakeon(){
-     return  instant(this::in);
+        return sequential(
+                instant(() -> in()),
+                instant(() -> agroDown())
+        );
     }
     public Command intakeStop(){
-        return  instant(()-> state = IntakeState.IDLE);
+        return sequential(
+                instant(() -> state = IntakeState.IDLE),
+                instant(() -> agroUP())
+        );
+
     }
-    public Command agroup(){
-        return instant(this::agroup);
-    }
-    public Command agrodown(){
-        return  instant(this::agrodown);
-    }
-
-
-
-
-
     public double readVelocity() {
         return intakeTop.getVelocity();
     }
@@ -120,7 +123,7 @@ public class Intake implements Subsystem {
                 intakeTop.setPower(-intakePower);
                 break;
             case COLLECTING:
-                if (watchingAmps() && shooter.isIntakeTop) {
+                if (watchingAmps() && !isShooting) {
                     state = IntakeState.TOPSTOP;
                 }
                 else {
@@ -134,9 +137,9 @@ public class Intake implements Subsystem {
                 intakeTop.setPower(0);
                 break;
             case TOPSTOP:
-                intakeBottom.setPower(1);
+                intakeBottom.setPower(intakePower);
                 intakeTop.setPower(0);
-
+                break;
         }
     }
 }

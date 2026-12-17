@@ -9,6 +9,7 @@ import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretMANUAL_POWE
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.ftccommon.SoundPlayer;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -18,6 +19,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
+import org.firstinspires.ftc.teamcode.robot.FieldPose;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ServoBlocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter2;
@@ -47,7 +49,7 @@ public class Mechanisms extends OpMode {
         follower.manual(-gamepad1.left_stick_y, -gamepad1.right_stick_x, -gamepad1.left_stick_x);
         follower.update();
         Velocity velocity = follower.velocity();
-        turret.update(follower.pose(), velocity.vx, velocity.vy);
+        turret.update();
 
         int sas = hardwareMap.appContext.getResources().getIdentifier(
                 "faaah",
@@ -58,7 +60,10 @@ public class Mechanisms extends OpMode {
         if (isFlower) {
             intake.agroDown();
         } else {
-            intake.agroUP();
+
+            if (!shooter.isShooting) {
+                intake.agroUP();
+            }
         }
 
         if (gamepad1.xWasPressed() && sas != 0) {
@@ -66,7 +71,7 @@ public class Mechanisms extends OpMode {
         }
 
 
-        if (gamepad1.leftStickButtonWasPressed() && gamepad1.rightStickButtonWasPressed()) {
+        if (gamepad1.options) {
             follower.setPose(resetPose);
         }
 
@@ -82,13 +87,6 @@ public class Mechanisms extends OpMode {
             intake.spit();
         }
 
-        if (gamepad1.right_trigger_pressed) {
-            shooter.setAlvo(ALVO_TPS);
-            blocker.notBlocking();
-        } else {
-            shooter.stop();
-            blocker.blocking();
-        }
 
         if (gamepad1.right_bumper) {
             turret.setManualPower(turretMANUAL_POWER);
@@ -105,11 +103,24 @@ public class Mechanisms extends OpMode {
             turret.correct(-turretCORRECTION_RATIO);
         }
 
+        if (gamepad1.right_trigger_pressed) {
+            shooter.setAlvo(ALVO_TPS);
+            intake.agroShoot();
+            blocker.notBlocking();
+            if (shooter.atSpeed()) {
+                intake.in();
+            }
+        } else {
+            shooter.stop();
+            blocker.blocking();
+            intake.shooting(false);
+        }
+
         intake.update();
         shooter.update();
 
-
-        telemetry.addData("voltagem intake", intake.intakeBottom.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("voltagem intake botton", intake.intakeBottom.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("voltagem intake top", intake.intakeTop.getCurrent(CurrentUnit.AMPS));
         telemetry.addData("timer", intake.timer.milliseconds());
         telemetry.addData("x", follower.pose().x());
         telemetry.addData("y", follower.pose().y());
@@ -117,25 +128,31 @@ public class Mechanisms extends OpMode {
         telemetry.addData("velocidade", follower.velocity());
         telemetry.addData("dist limite", turret.getDistanceLimits());
         telemetry.addData("agro: ", isFlower);
+        telemetry.addData("aaaaaaaa", shooter.isShooting);
     }
 
     @Override
     public void init() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createTeleOp(hardwareMap);
         intake = new Intake(hardwareMap);
-        shooter = new Shooter2(hardwareMap);
-        turret = new Turret(hardwareMap, testPose, Alliance.BLUE, telemetry);
+        shooter = new Shooter2(hardwareMap, intake);
+        turret = new Turret(hardwareMap, testPose, Alliance.BLUE, follower);
         blocker = new ServoBlocker(hardwareMap);
         turret.resetEncoder();
 
-        follower.setPose(testPose);
+        Pose lastPose = FieldPose.storedPose;
+        if (lastPose == null) {
+            follower.setPose(testPose);
+        } else {
+            follower.setPose(lastPose);
+        }
+
         allHubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : allHubs) {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
         blocker.blocking();
-
     }
 
     @Override

@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.robot.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -18,6 +20,7 @@ public class Shooter2 {
 
     public DcMotorEx shooter;
     ServoBlocker blocker;
+    Intake intake;
     private double potenciaUpdate;
     private double alvoTps = 0;
     private double medidoTps = 0;
@@ -26,22 +29,15 @@ public class Shooter2 {
     public boolean isShooting = false;
     //-- GnHk28 has left the Commits
 
-    public Shooter2(HardwareMap hardwareMap) {
-
-
+    public Shooter2(HardwareMap hardwareMap, Intake intake) {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         blocker = new ServoBlocker(hardwareMap);
 
-
         shooter.setDirection(DcMotorEx.Direction.REVERSE);
-
-
         shooter.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
-
-
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
 
-
+        this.intake = intake;
     }
     public boolean isOn() {
         return alvoTps > 0;
@@ -49,13 +45,13 @@ public class Shooter2 {
     //metodo p shootar no telop
 
     public void setAlvo(double tps) {
-        isIntakeTop = true;
+        intake.shooting(true);
         alvoTps = tps;
         isShooting = tps > 0;
     }
 
     public void stop() {
-        isIntakeTop = false;
+        intake.shooting(false);
         setAlvo(0);
     }
 
@@ -88,13 +84,13 @@ public class Shooter2 {
 
         return encoderOff ? max :(max + min) / 2.0;
     }
-    public Command shootPP(double tps){
-        return instant(() -> setAlvo(tps));
+    public Command shootPP(){
+        return sequential(
+                intake.intakeon(),
+                waitMs(1200),
+                intake.intakeStop()
+        );
     }
-    public Command shootPPstop(){
-        return instant(this::stop);
-    }
-
     public boolean isEncoderOff() {
         return encoderOff;
     }

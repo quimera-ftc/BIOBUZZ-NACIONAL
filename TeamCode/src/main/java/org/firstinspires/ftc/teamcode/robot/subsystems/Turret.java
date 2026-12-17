@@ -14,8 +14,10 @@ import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretTicksPerDeg
 import androidx.annotation.NonNull;
 
 
+import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
@@ -42,12 +44,13 @@ public class Turret{
     int sas;
     Telemetry telemetry;
     HardwareMap hardwareMap;
+    private final Follower follower;
     public enum Mode {
         IDLE,
         TRACKING,
         MANUAL,
     }
-    public Turret(@NonNull HardwareMap hardwareMap, @NonNull Pose startPose, @NonNull Alliance alliance) {
+    public Turret(@NonNull HardwareMap hardwareMap, @NonNull Pose startPose, @NonNull Alliance alliance, @NonNull Follower follower) {
         motor = hardwareMap.get(DcMotorEx.class, "turret");
 
         currentPose = startPose;
@@ -57,9 +60,10 @@ public class Turret{
 
         motor.setDirection(DcMotorEx.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        this.follower = follower;
     }
 
-    public Turret(@NonNull HardwareMap hardwareMap, @NonNull Pose startPose, @NonNull Alliance alliance, Telemetry telemetry) {
+    public Turret(@NonNull HardwareMap hardwareMap, @NonNull Pose startPose, @NonNull Alliance alliance, @NonNull Follower follower, Telemetry telemetry) {
         motor = hardwareMap.get(DcMotorEx.class, "turret");
 
         currentPose = startPose;
@@ -77,6 +81,7 @@ public class Turret{
                 hardwareMap.appContext.getPackageName()
         );
         this.hardwareMap = hardwareMap;
+        this.follower = follower;
     }
 
     public void setManualPower(double power) {
@@ -89,14 +94,15 @@ public class Turret{
     }
 
     public boolean aligned() {
-        return Math.abs(getDistanceToTargetQSOTM()) <= turretTOLERANCE;
+        return Math.abs(getDistanceToTarget()) <= turretTOLERANCE;
     }
 
-    public void update(Pose pose, double vx, double vy) {
-        currentPose = pose;
+    public void update() {
+        currentPose = follower.pose();
 
-        currentVx = vx;
-        currentVy = vy;
+        Velocity velocity = follower.velocity();
+        currentVx = velocity.vx;
+        currentVy = velocity.vy;
 
         double currentTime = System.nanoTime() / 1e+9;
         double dt = (currentTime - lastTime);
@@ -110,7 +116,7 @@ public class Turret{
                     setPower(0);
                 } else {
 
-                    double error = clampToLimits(getDistanceToTargetQSOTM());
+                    double error = clampToLimits(getDistanceToTarget());
 
                     integral += error * dt;
                     integral = Range.clip(integral, -turretMaxIntegral, turretMaxIntegral);
@@ -230,7 +236,7 @@ public class Turret{
         motor.setPower(Range.clip(power, -turretMaxPower, turretMaxPower));
     }
 
-    public Command autoaim(Supplier<Pose> poseSupplier) {
+    public Command autoaim() {
         return Command.build()
                 .setStart(() -> setMode(Mode.TRACKING))
                 .setExecute(() -> {})

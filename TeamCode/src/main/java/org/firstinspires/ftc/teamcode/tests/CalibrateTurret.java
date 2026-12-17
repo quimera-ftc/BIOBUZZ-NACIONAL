@@ -30,8 +30,8 @@ public class CalibrateTurret extends OpMode {
     @Override
     public void init() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        follower = Constants.create(hardwareMap);
-        turret = new Turret(hardwareMap, testPose, Alliance.BLUE);
+        follower = Constants.createTeleOp(hardwareMap);
+        turret = new Turret(hardwareMap, testPose, Alliance.BLUE, follower);
 
         follower.setPose(testPose);
         turret.resetEncoder();
@@ -52,7 +52,7 @@ public class CalibrateTurret extends OpMode {
         follower.manual(-gamepad1.left_stick_y, -gamepad1.right_stick_x, -gamepad1.left_stick_x);
         follower.update();
         Velocity velocity = follower.velocity();
-        turret.update(follower.pose(), velocity.vx, velocity.vy);
+        turret.update();
 
         if (gamepad1.right_bumper) {
             turret.setManualPower(turretMANUAL_POWER);
@@ -69,17 +69,19 @@ public class CalibrateTurret extends OpMode {
             turret.correct(-turretCORRECTION_RATIO);
         }
 
-        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(follower.pose()), topNestBLUE, velocity.vx, velocity.vy, QSOTMController.TrajectoryMode.AUTO, solution);
-
-        double aimAngle = solution.aimAngleDegrees;
-        if (status != QSOTMController.Status.OK) {
-            aimAngle = turret.getDistanceToTarget();
-        }
+//        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(follower.pose()), topNestBLUE, velocity.vx, velocity.vy, QSOTMController.TrajectoryMode.AUTO, solution);
+//
+//        double aimAngle = solution.aimAngleDegrees;
+//        if (status != QSOTMController.Status.OK) {
+//            aimAngle = turret.getDistanceToTarget();
+//        }
 
         telemetry.addData("ticks", turret.motor.getCurrentPosition());
-        telemetry.addData("qsotm target", aimAngle);
-        telemetry.addData("absoulute cinema", turret.getAbsoluteAngle());
-        telemetry.addData("distance qsotm", turret.getDistanceToTargetQSOTM());
-        telemetry.addData("distance", turret.getDistanceToTarget());
+        telemetry.addData("aligned", turret.aligned());
+        telemetry.addData("error", turret.getDistanceToTarget());
+        telemetry.addData("abs angle", turret.getAbsoluteAngle());
+        telemetry.addData("target angle", TurretController.computeTargetAngle(follower.pose(), turret.getTrackingPose()));
+        telemetry.addData("raw angle", turret.getRawAngle());
+        telemetry.addData("distance limits", turret.getDistanceLimits());
     }
 }

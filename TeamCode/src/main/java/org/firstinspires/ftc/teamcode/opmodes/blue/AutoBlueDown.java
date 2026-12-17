@@ -20,6 +20,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.Alliance;
+import org.firstinspires.ftc.teamcode.robot.FieldPose;
+import org.firstinspires.ftc.teamcode.robot.RobotConfig;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.robot.subsystems.ServoBlocker;
 import org.firstinspires.ftc.teamcode.robot.subsystems.Shooter2;
@@ -27,75 +29,78 @@ import org.firstinspires.ftc.teamcode.robot.subsystems.Turret;
 @Autonomous
 public class AutoBlueDown extends OpMode {
     Intake intake;
-    Shooter2 shooter2;
-    ServoBlocker blocker;
+    Shooter2 shooter;
     Turret turret;
-    PoseFactory poseFactory = PoseFactory.degrees();
+    Pose currentPoseLocal;
+     private final PoseFactory poseFactory = PoseFactory.degrees();
     private Follower follower;
     private final Pose start = poseFactory.of(78.5051, 8.889, 90);
-    private final Pose front = poseFactory.of(84.0673, 51.5217, 270);
-    private final Pose collect = poseFactory.of(92.2579, 15.7155, 270);
-    private final Pose retune = poseFactory.of(86.6386, 40.2288, 270);
-    private final Pose shoot = poseFactory.of(81.1682, 17.5201, 90);
+    private final Pose front = poseFactory.of(84.2638, 36.5856, 270);
+    private final Pose collect = poseFactory.of(92.2579, 17.0912, 270);
+//    private final Pose retune = poseFactory.of(91.3553, 30.4024, 270);
+//    private final Pose shoot = poseFactory.of(81.1682, 17.5201, 90);
     private  final Pose stop = poseFactory.of(128.3807, 20.8196, 90);
 
-    public com.pedropathing.paths.Path START(){
+    public Path START(){
         return line(start,front).linear(start,front);
     }
-    public com.pedropathing.paths.Path COLLECT(){
+    public Path COLLECT(){
         return line(front,collect).linear(front,collect);
     }
-    public com.pedropathing.paths.Path TURN(){return line(collect,retune).linear(collect,retune);}
-
-    public com.pedropathing.paths.Path SHOOT() {
-        return line(retune, shoot).linear(retune, shoot);
-    }
+//    public Path TURN(){return line(collect,retune).linear(collect,retune);}
+//
+//    public Path SHOOT() {
+//        return line(retune, shoot).linear(retune, shoot);
+//    }
     public Path FIM(){
-        return line(shoot,stop).linear(shoot, stop);
+        return line(collect,stop).linear(collect, stop);
     }
 
 
 
     public void init(){
-        follower.setPose(start);
+        Scheduler.reset();
         follower = Constants.create(hardwareMap);
+        follower.setPose(start);
         intake = new Intake(hardwareMap);
-        shooter2 = new Shooter2(hardwareMap);
-        turret = new Turret(hardwareMap, start, Alliance.BLUE, telemetry);
-        blocker = new ServoBlocker(hardwareMap);
+        shooter = new Shooter2(hardwareMap, intake);
+        turret = new Turret(hardwareMap, start, Alliance.BLUE, follower);
         turret.resetEncoder();
     }
 
     public void loop(){
         follower.update();
         Scheduler.execute();
+        turret.update();
+        shooter.update();
         intake.update();
-        routine();
+        shooter.setAlvo(RobotConfig.ALVO_TPS);
+        FieldPose.store(follower.pose());
+        currentPoseLocal = follower.pose();
+    }@Override
+    public void start() {
+        Scheduler.schedule(routine());
 
     }
     public Command routine() {
         return parallel(
                 sequential(
-                        waitMs(10000),
-                        instant(() -> shooter2.shootPP(shooter2.getMedidoTps())),
-
+                        shooter.shootPP(),
+                        follow(follower, START()),
                         parallel(
-                                follow(follower, START()),
-                                instant(() -> intake.intakeon())
+                                follow(follower, COLLECT()),
+                               intake.intakeon()
                         ),
-                        follow(follower, COLLECT()),
                         waitMs(2000),
+                         intake.intakeStop(),
+//                        follow(follower, TURN()),
+//                        follow(follower,SHOOT()),
+                         shooter.shootPP()),
+                        follow(follower, FIM()),
 
-                        instant(() -> intake.intakeStop()),
-                        follow(follower, TURN()),
+                        turret.autoaim()
 
-                        follow(follower,SHOOT()),
-                        instant(() -> shooter2.shootPP(shooter2.getMedidoTps())),
-
-                        follow(follower, FIM())
-
-
-                ), turret.autoaim(follower::pose));
+                );
     }
 
 }
