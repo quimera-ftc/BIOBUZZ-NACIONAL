@@ -38,9 +38,7 @@ public class Turret{
     private double zeroTicks = 0;
     private final Alliance alliance;
     private Pose currentPose;
-    private double currentVx = 0.0, currentVy = 0.0;
     private Mode mode = Mode.IDLE;
-    private final QSOTMController.Solution qsotmSolution = new QSOTMController.Solution();
     int sas;
     Telemetry telemetry;
     HardwareMap hardwareMap;
@@ -100,9 +98,6 @@ public class Turret{
     public void update() {
         currentPose = follower.pose();
 
-        Velocity velocity = follower.velocity();
-        currentVx = velocity.vx;
-        currentVy = velocity.vy;
 
         double currentTime = System.nanoTime() / 1e+9;
         double dt = (currentTime - lastTime);
@@ -186,12 +181,11 @@ public class Turret{
     }
 
     public double getDistanceToTargetQSOTM() {
-        QSOTMController.Status status = QSOTMController.solve(TurretController.getTurretPose(currentPose), getTrackingPose(), currentVx, currentVy, QSOTMController.TrajectoryMode.AUTO,qsotmSolution);
-        if (status != QSOTMController.Status.OK) {
+        QSOTMController.ShotSolution target = QSOTMController.solveShot(currentPose, follower.velocity(), getTrackingPose());
+        if (target == null) {
             return getDistanceToTarget();
         }
-        double target = normalizeDegrees(qsotmSolution.aimAngleDegrees);
-        return -normalizeDegrees(target - getAbsoluteAngle());
+        return target.effectiveDist;
     }
 
     public Pose getTrackingPose() {
