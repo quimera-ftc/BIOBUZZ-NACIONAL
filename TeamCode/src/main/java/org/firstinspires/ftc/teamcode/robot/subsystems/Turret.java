@@ -92,7 +92,7 @@ public class Turret{
     }
 
     public boolean aligned() {
-        return Math.abs(getDistanceToTarget()) <= turretTOLERANCE;
+        return Math.abs(getDistanceToTargetQSOTM()) <= turretTOLERANCE;
     }
 
     public void update() {
@@ -111,7 +111,7 @@ public class Turret{
                     setPower(0);
                 } else {
 
-                    double error = clampToLimits(getDistanceToTarget());
+                    double error = clampToLimits(getDistanceToTargetQSOTM());
 
                     integral += error * dt;
                     integral = Range.clip(integral, -turretMaxIntegral, turretMaxIntegral);
@@ -119,7 +119,7 @@ public class Turret{
                     double filteredDerivative = (turretAlpha * derivative) + ((1.0 - turretAlpha) * lastFilteredDerivative);
 
                     lastFilteredDerivative = filteredDerivative;
-                    setPower(TurretController.calculatePower(integral, error, filteredDerivative));
+                    setPower(TurretController.calculatePower(integral, error, filteredDerivative, follower.velocity().omega));
                     lastError = error;
                 }
                 break;
@@ -185,7 +185,7 @@ public class Turret{
         if (target == null) {
             return getDistanceToTarget();
         }
-        return target.effectiveDist;
+        return target.getTurretCommandDeg() - getRawAngle();
     }
 
     public Pose getTrackingPose() {

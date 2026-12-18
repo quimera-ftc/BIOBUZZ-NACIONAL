@@ -107,9 +107,9 @@ public class Mechanisms extends OpMode {
             shooter.setAlvo(ALVO_TPS);
             intake.agroShoot();
             blocker.notBlocking();
-            if (shooter.atSpeed()) {
-                intake.in();
-            }
+//            if (shooter.verifyShoot()) {
+//                intake.in();
+//            }
         } else {
             shooter.stop();
             blocker.blocking();
@@ -128,7 +128,8 @@ public class Mechanisms extends OpMode {
         telemetry.addData("velocidade", follower.velocity());
         telemetry.addData("dist limite", turret.getDistanceLimits());
         telemetry.addData("agro: ", isFlower);
-        telemetry.addData("aaaaaaaa", shooter.isShooting);
+        telemetry.addLine("-------------------------");
+        shooter.telemetriaTeste(telemetry);
     }
 
     @Override

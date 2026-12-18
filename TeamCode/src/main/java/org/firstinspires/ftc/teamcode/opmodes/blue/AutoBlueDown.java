@@ -35,8 +35,8 @@ public class AutoBlueDown extends OpMode {
      private final PoseFactory poseFactory = PoseFactory.degrees();
     private Follower follower;
     private final Pose start = poseFactory.of(78.5051, 8.889, 90);
-    private final Pose front = poseFactory.of(84.2638, 36.5856, 270);
-    private final Pose collect = poseFactory.of(92.2579, 17.0912, 270);
+    private final Pose front = poseFactory.of(84.2638, 37.7648, 270);
+    private final Pose collect = poseFactory.of(91.2753, 18.6634, 270);
 //    private final Pose retune = poseFactory.of(91.3553, 30.4024, 270);
 //    private final Pose shoot = poseFactory.of(81.1682, 17.5201, 90);
     private  final Pose stop = poseFactory.of(128.3807, 20.8196, 90);
@@ -85,13 +85,14 @@ public class AutoBlueDown extends OpMode {
     public Command routine() {
         return parallel(
                 sequential(
+                        waitMs(7000),
                         shooter.shootPP(),
                         follow(follower, START()),
                         parallel(
                                 follow(follower, COLLECT()),
                                intake.intakeon()
                         ),
-                        waitMs(2000),
+                        waitMs(3000),
                          intake.intakeStop(),
 //                        follow(follower, TURN()),
 //                        follow(follower,SHOOT()),

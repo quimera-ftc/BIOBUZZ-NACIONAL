@@ -7,8 +7,6 @@ public class RobotConfig {
 
     public static double intakePower = 1;
     public static double limitAmps = 3;
-
-    public static double targetRPM = 250;
     public static double shooterkS = 0.1756102778;
     public static double shooterkV = 0.0003752448739;
     public static double shooterkP = 0.0955;
@@ -16,11 +14,11 @@ public class RobotConfig {
     public static double shooterREADY_TOL = 50;
 
 
-    public static double turretkP = 0.04521222;
-    public static double turretkI = 0.0;
+    public static double turretkP = 0.044521222;
+    public static double turretkI = 0.0000;
     public static double turretkD = 0.0040521222;
     public static double turretkS = 0.225;
-    public static double turretkV = 0.1;
+    public static double turretkV = 0.12;
     public static double turretAlpha = 0.3;
     public static double turretLimitSpin = 200;
     public static double turretMaxIntegral = 50;

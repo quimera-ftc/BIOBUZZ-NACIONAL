@@ -13,6 +13,7 @@ import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterkP;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterkS;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.shooterkV;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -21,6 +22,7 @@ public class Shooter2 {
     public DcMotorEx shooter;
     ServoBlocker blocker;
     Intake intake;
+    ElapsedTime timer = new ElapsedTime();
     private double potenciaUpdate;
     private double alvoTps = 0;
     private double medidoTps = 0;
@@ -69,6 +71,9 @@ public class Shooter2 {
         potenciaUpdate = pedido;
         shooter.setPower(potenciaUpdate);
 
+        if(!isShooting) {
+            timer.reset();
+        }
     }
     public boolean atSpeed() {
         return alvoTps > 0 && Math.abs(alvoTps - medidoTps) < shooterREADY_TOL;
@@ -99,10 +104,18 @@ public class Shooter2 {
         return medidoTps;
     }
 
+    public boolean verifyShoot() {
+        if (getMedidoTps() > 600 && timer.milliseconds() > 1300) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
 
     //-------------------------metodos testes--------------------------------
 
-    public void telemetriaTeste(Telemetry telemetry) { //isso aqui a gnt anota pors testes ok
+    public void telemetriaTeste(Telemetry telemetry) {
         telemetry.addData("alvoTPS: ", alvoTps);
         telemetry.addData("potencia que ta indo pros motores: ", potenciaUpdate);
         telemetry.addLine("-------------------------------");

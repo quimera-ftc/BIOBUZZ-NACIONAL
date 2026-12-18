@@ -8,6 +8,7 @@ import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretkD;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretkI;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretkP;
 import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretkS;
+import static org.firstinspires.ftc.teamcode.robot.RobotConfig.turretkV;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.util.Range;
@@ -25,11 +26,12 @@ public class TurretController {
 
         return new Pose(turret_x, turret_y);
     }
-    public static double calculatePower(double integral, double error, double filteredDerivative) {
+    public static double calculatePower(double integral, double error, double filteredDerivative, double omega) {
 
         double pOut = turretkP * error;
         double iOut = turretkI * integral;
         double dOut = turretkD * filteredDerivative;
+        double ffOut = turretkS * Math.signum(omega) + turretkV * -omega;
 
 
         double errorMagnitude = Math.abs(error);
@@ -41,7 +43,7 @@ public class TurretController {
 
         double sOut = Math.signum(error) * turretkS * kSFraction;
 
-        return pOut + iOut + dOut + sOut;
+        return pOut + iOut + dOut + sOut + ffOut;
     }
     public static double computeTargetAngle(Pose currentPose, Pose trackedPose) {
 

@@ -26,7 +26,7 @@ public class CalibrateTurret extends OpMode {
     Follower follower;
     Turret turret;
     List<LynxModule> allHubs;
-    QSOTMController.Solution solution = new QSOTMController.Solution();
+
     @Override
     public void init() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -75,7 +75,13 @@ public class CalibrateTurret extends OpMode {
 //        if (status != QSOTMController.Status.OK) {
 //            aimAngle = turret.getDistanceToTarget();
 //        }
+        double aimAngle = Double.NaN;
+        QSOTMController.ShotSolution solution = QSOTMController.solveShot(follower.pose(), velocity, turret.getTrackingPose());
+        if (solution != null) {
+            aimAngle = solution.getTurretCommandDeg();
 
+        }
+        telemetry.addData("qsotm aim angle", aimAngle);
         telemetry.addData("ticks", turret.motor.getCurrentPosition());
         telemetry.addData("aligned", turret.aligned());
         telemetry.addData("error", turret.getDistanceToTarget());

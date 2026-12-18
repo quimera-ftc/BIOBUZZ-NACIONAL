@@ -38,12 +38,12 @@ public class AutoBlueUp extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(85.6368, 132.607, 0);
-    private final Pose sTARTTOCOLLECT = poseFactory.of(132.8628, 130.6676, 90);
+    private final Pose sTARTTOCOLLECT = poseFactory.of(132.8628, 120.6676, 90);
     private final Pose sTARTTOCOLLECTControl = poseFactory.of(110.8782, 94.8408, 0);
     private final Pose cOLLECTTOSHOOT2Start = poseFactory.of(132.8628, 130.6676, 0);
     private final Pose cOLLECTTOSHOOT2 = poseFactory.of(100.7472, 123.4412, 0);
     private final Pose sHOOT2TOCOLLECT2Start = poseFactory.of(100.7472, 123.4412, 0);
-    private final Pose sHOOT2TOCOLLECT2 = poseFactory.of(127.4009, 95.4523, 0);
+    private final Pose sHOOT2TOCOLLECT2 = poseFactory.of(123.4009, 93.4523, 0);
     private final Pose cOLLECT2TOSHOOT3Start = poseFactory.of(127.4009, 95.4523, 0);
     private final Pose cOLLECT2TOSHOOT3 = poseFactory.of(100.9689, 123.4888, 0);
     private final Pose sHOOT3TOPARKStart = poseFactory.of(100.9689, 123.4888, 0);
@@ -114,6 +114,7 @@ public class AutoBlueUp extends OpMode {
                 ),
                 intake.intakeStop(),
                 follow(follower, COLLECTTOSHOOT2()),
+                waitMs(10000),
                 shooter.shootPP(),
                 parallel(
                         follow(follower, SHOOT2TOCOLLECT2()),

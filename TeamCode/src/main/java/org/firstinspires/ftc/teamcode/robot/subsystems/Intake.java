@@ -25,7 +25,7 @@ public class Intake implements Subsystem {
     public double alvoTicks = 2800;
     public double kP = 0.015;
     public double kV = 1.0/2800;
-    public double agroUP = 1, agroDown = 0.66, agroShoot = 0.9;
+    public double agroUP = 1, agroDown = 0.66, agroShoot = 0.85;
     boolean isShooting = false;
 
     public enum IntakeState {
